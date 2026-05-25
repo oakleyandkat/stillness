@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stillness — a quiet place</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --paper: #F5F2EB;
+    --paper-2: #EDE9DE;
+    --card: #FFFFFF;
+    --ink: #1F1F1D;
+    --ink-2: #4A4A46;
+    --ink-3: #8A877E;
+    --line: #D8D4C8;
+    --line-2: #EAE6DA;
+    --accent: #8A6E4A;
+    --accent-2: #B89968;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow: hidden;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    height: 100vh;
+  }
+
+  /* Sidebar */
+  aside {
+    background: var(--paper-2);
+    border-right: 0.5px solid var(--line);
+    padding: 32px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .brand {
+    text-align: center;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 0.5px solid var(--line);
+  }
+  .brand .kanji {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 300;
+    color: var(--ink);
+    letter-spacing: 2px;
+  }
+  .brand .name {
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--ink-3);
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+  .brand .sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 10px;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    transition: background 0.2s, color 0.2s;
+    user-select: none;
+  }
+  .nav-item:hover { background: rgba(0,0,0,0.04); color: var(--ink); }
+  .nav-item.active {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 0 0 0.5px var(--line);
+  }
+  .nav-item .glyph {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    width: 18px;
+    text-align: center;
+    color: var(--accent);
+  }
+  .nav-foot {
+    padding-top: 18px;
+    border-top: 0.5px solid var(--line);
+    margin-top: 10px;
+    font-size: 10px;
+    color: var(--ink-3);
+    text-align: center;
+    letter-spacing: 2px;
+  }
+
+  /* Main */
+  main {
+    overflow-y: auto;
+    padding: 48px 56px 56px;
+  }
+  .panel { display: none; max-width: 760px; margin: 0 auto; }
+  .panel.active { display: block; animation: fade 0.4s ease; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .panel-head { margin-bottom: 28px; }
+  .panel-head h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: 34px;
+    letter-spacing: 1px;
+    color: var(--ink);
+  }
+  .panel-head p {
+    color: var(--ink-3);
+    font-size: 13px;
+    margin-top: 4px;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .card {
+    background: var(--card);
+    border: 0.5px solid var(--line);
+    border-radius: 12px;
+    padding: 28px;
+  }
+  .btn {
+    background: transparent;
+    border: 0.5px solid var(--ink);
+    color: var(--ink);
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn-light {
+    border-color: var(--line);
+    color: var(--ink-2);
+  }
+  .btn-light:hover { background: var(--paper-2); color: var(--ink); border-color: var(--ink-3); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  /* Home welcome */
+  .welcome { text-align: center; padding-top: 30px; }
+  .welcome .big-kanji {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 96px;
+    color: var(--ink);
+    font-weight: 300;
+  }
+  .welcome h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: 28px;
+    margin-top: 12px;
+  }
+  .welcome p {
+    color: var(--ink-3);
+    max-width: 420px;
+    margin: 12px auto 32px;
+    font-size: 14px;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .home-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .tile {
+    background: var(--card);
+    border: 0.5px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .tile:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .tile .glyph {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .tile .label { font-size: 13px; color: var(--ink); }
+  .tile .desc { font-size: 11px; color: var(--ink-3); margin-top: 4px; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+
+  /* Garden */
+  #garden-wrap, #doodle-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 0.5px solid var(--line);
+    background: #F0EBDD;
+  }
+  canvas { display: block; width: 100%; cursor: crosshair; touch-action: none; }
+  .canvas-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .swatches { display: flex; gap: 6px; }
+  .swatch {
+    width: 20px; height: 20px; border-radius: 50%;
+    cursor: pointer; border: 0.5px solid var(--line);
+  }
+  .swatch.sel { box-shadow: 0 0 0 2px var(--paper), 0 0 0 2.5px var(--ink); }
+  .size-row { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--ink-3); letter-spacing: 1.5px; }
+  input[type=range] { accent-color: var(--ink); width: 110px; }
+  .draw-status {
+    font-size: 10px; letter-spacing: 2px; color: var(--ink-3);
+    text-transform: uppercase; flex: 1; text-align: center;
+    transition: color 0.2s;
+  }
+  .draw-status.on { color: var(--accent); }
+
+  /* Journal */
+  .journal-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  textarea.journal {
+    width: 100%; min-height: 280px;
+    background: var(--card);
+    border: 0.5px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    color: var(--ink);
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea.journal:focus { border-color: var(--accent); }
+  .affirm {
+    background: var(--card);
+    border: 0.5px solid var(--line);
+    border-radius: 12px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 280px;
+  }
+  .affirm .quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    line-height: 1.5;
+    color: var(--ink);
+    font-style: italic;
+    text-align: center;
+    margin: auto 0;
+  }
+  .affirm .quote::before { content: "“"; color: var(--accent); margin-right: 4px; }
+  .affirm .quote::after { content: "”"; color: var(--accent); margin-left: 4px; }
+  .affirm-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 14px; font-size: 10px; color: var(--ink-3); letter-spacing: 2px;
+  }
+  .journal-status {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 8px;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  /* Games */
+  .games-tabs { display: flex; gap: 4px; border-bottom: 0.5px solid var(--line); margin-bottom: 18px; }
+  .games-tab {
+    padding: 10px 16px; cursor: pointer; font-size: 12.5px; color: var(--ink-3);
+    letter-spacing: 1px; border-bottom: 1.5px solid transparent; margin-bottom: -0.5px;
+  }
+  .games-tab.sel { color: var(--ink); border-color: var(--ink); }
+  .game { display: none; }
+  .game.sel { display: block; }
+  #bubble-arena, #match-arena, #breath-arena {
+    position: relative;
+    height: 360px;
+    background: var(--card);
+    border: 0.5px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(184,153,104,0.25) 60%, rgba(138,110,74,0.35));
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .bubble:hover { transform: scale(1.08); }
+  .pop { animation: pop 0.3s forwards; }
+  @keyframes pop {
+    to { transform: scale(1.6); opacity: 0; }
+  }
+  .game-hud {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 12px; font-size: 11px; color: var(--ink-3);
+    letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  .game-hud .score { color: var(--ink); font-size: 14px; }
+  .match-grid {
+    position: absolute; inset: 24px;
+    display: grid; gap: 8px;
+  }
+  .swatch-cell {
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .swatch-cell:hover { transform: scale(0.97); }
+  #breath-circle {
+    position: absolute; top: 50%; left: 50%;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-2), var(--accent));
+    transform: translate(-50%, -50%);
+    transition: all 4s ease-in-out;
+    opacity: 0.85;
+  }
+  #breath-label {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--card);
+    letter-spacing: 4px;
+    z-index: 2;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  /* Bored */
+  .toggle-row { display: flex; gap: 8px; margin-bottom: 18px; }
+  .toggle {
+    flex: 1; padding: 14px; text-align: center; cursor: pointer;
+    border: 0.5px solid var(--line); border-radius: 10px;
+    background: var(--card); font-size: 13px; color: var(--ink-3);
+    transition: all 0.2s;
+  }
+  .toggle.sel { border-color: var(--ink); color: var(--ink); background: var(--paper-2); }
+  .toggle .g {
+    font-family: 'Cormorant Garamond', serif; font-size: 22px;
+    display: block; margin-bottom: 4px; color: var(--accent);
+  }
+  .idea-card {
+    background: var(--card);
+    border: 0.5px solid var(--line);
+    border-radius: 12px;
+    padding: 36px 32px;
+    text-align: center;
+    min-height: 180px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    margin-bottom: 14px;
+  }
+  .idea-card .idea-icon {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .idea-card .idea-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--ink);
+    max-width: 460px;
+    line-height: 1.4;
+  }
+  .idea-card .idea-tag {
+    font-size: 10px; color: var(--ink-3); letter-spacing: 3px;
+    margin-top: 14px; text-transform: uppercase;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="kanji">静</div>
+      <div class="name">stillness</div>
+      <div class="sub">a quiet little place</div>
+    </div>
+    <nav id="nav">
+      <div class="nav-item active" data-panel="home"><span class="glyph">◯</span> Home</div>
+      <div class="nav-item" data-panel="garden"><span class="glyph">山</span> Zen garden</div>
+      <div class="nav-item" data-panel="doodle"><span class="glyph">墨</span> Doodle pad</div>
+      <div class="nav-item" data-panel="journal"><span class="glyph">書</span> Journal</div>
+      <div class="nav-item" data-panel="games"><span class="glyph">遊</span> Little games</div>
+      <div class="nav-item" data-panel="bored"><span class="glyph">空</span> Bored?</div>
+    </nav>
+    <div class="nav-foot">BREATHE</div>
+  </aside>
+
+  <main>
+    <!-- Home -->
+    <section class="panel active" id="panel-home">
+      <div class="welcome">
+        <div class="big-kanji">静</div>
+        <h2>Welcome.</h2>
+        <p>This is a small, quiet corner of the internet. Choose a thing on the left, or pick a tile below. There is no hurry.</p>
+        <div class="home-grid">
+          <div class="tile" data-go="garden"><div class="glyph">山</div><div class="label">Zen garden</div><div class="desc">rake the sand</div></div>
+          <div class="tile" data-go="doodle"><div class="glyph">墨</div><div class="label">Doodle pad</div><div class="desc">draw freely</div></div>
+          <div class="tile" data-go="journal"><div class="glyph">書</div><div class="label">Journal</div><div class="desc">write a thought</div></div>
+          <div class="tile" data-go="games"><div class="glyph">遊</div><div class="label">Little games</div><div class="desc">play a bit</div></div>
+          <div class="tile" data-go="bored"><div class="glyph">空</div><div class="label">Bored?</div><div class="desc">things to do</div></div>
+          <div class="tile" data-go="journal"><div class="glyph">心</div><div class="label">Affirmations</div><div class="desc">a kind word</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Garden -->
+    <section class="panel" id="panel-garden">
+      <div class="panel-head">
+        <h1>Zen garden</h1>
+        <p>drag across the sand to rake patterns. nothing here needs to be perfect.</p>
+      </div>
+      <div id="garden-wrap"><canvas id="garden"></canvas></div>
+      <div class="canvas-controls">
+        <div class="size-row">RAKE <input type="range" id="garden-size" min="2" max="14" value="6"></div>
+        <div class="draw-status" id="garden-status">tap canvas to rake · tap again to stop</div>
+        <button class="btn btn-light" id="garden-clear">Smooth the sand</button>
+      </div>
+    </section>
+
+    <!-- Doodle -->
+    <section class="panel" id="panel-doodle">
+      <div class="panel-head">
+        <h1>Doodle pad</h1>
+        <p>just lines. wander wherever they take you.</p>
+      </div>
+      <div id="doodle-wrap"><canvas id="doodle"></canvas></div>
+      <div class="canvas-controls">
+        <div class="swatches" id="swatches"></div>
+        <div class="size-row">BRUSH <input type="range" id="doodle-size" min="1" max="24" value="3"></div>
+        <div class="draw-status" id="doodle-status">tap canvas to draw · tap again to stop</div>
+        <button class="btn btn-light" id="doodle-save">Save</button>
+        <button class="btn btn-light" id="doodle-clear">Begin again</button>
+      </div>
+    </section>
+
+    <!-- Journal -->
+    <section class="panel" id="panel-journal">
+      <div class="panel-head">
+        <h1>Journal</h1>
+        <p>write whatever is on your mind. it lives only in this window.</p>
+      </div>
+      <div class="journal-grid">
+        <div>
+          <textarea class="journal" id="journal-text" placeholder="Today I noticed…"></textarea>
+          <div class="journal-status" id="journal-status">— blank page —</div>
+        </div>
+        <div class="affirm">
+          <div class="quote" id="affirm-quote">You are exactly where you need to be.</div>
+          <div class="affirm-foot">
+            <span>AFFIRMATION</span>
+            <button class="btn btn-light" id="affirm-new">Another</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Games -->
+    <section class="panel" id="panel-games">
+      <div class="panel-head">
+        <h1>Little games</h1>
+        <p>nothing to win. nothing to lose.</p>
+      </div>
+      <div class="games-tabs" id="games-tabs">
+        <div class="games-tab sel" data-game="bubble">Bubble pop</div>
+        <div class="games-tab" data-game="match">Find the different one</div>
+        <div class="games-tab" data-game="breath">Breathing circle</div>
+      </div>
+
+      <div class="game sel" id="game-bubble">
+        <div id="bubble-arena"></div>
+        <div class="game-hud">
+          <span>POPPED <span class="score" id="bubble-score">0</span></span>
+          <button class="btn btn-light" id="bubble-reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="game" id="game-match">
+        <div id="match-arena"><div class="match-grid" id="match-grid"></div></div>
+        <div class="game-hud">
+          <span>FOUND <span class="score" id="match-score">0</span></span>
+          <button class="btn btn-light" id="match-skip">New puzzle</button>
+        </div>
+      </div>
+
+      <div class="game" id="game-breath">
+        <div id="breath-arena">
+          <div id="breath-circle"></div>
+          <div id="breath-label">breathe</div>
+        </div>
+        <div class="game-hud">
+          <span>FOLLOW THE CIRCLE</span>
+          <button class="btn btn-light" id="breath-toggle">Pause</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bored -->
+    <section class="panel" id="panel-bored">
+      <div class="panel-head">
+        <h1>Bored?</h1>
+        <p>a small, slow idea — pick a mood, then shuffle.</p>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle sel" data-mood="home"><span class="g">家</span>stay home</div>
+        <div class="toggle" data-mood="out"><span class="g">外</span>go somewhere</div>
+        <div class="toggle" data-mood="any"><span class="g">空</span>surprise me</div>
+      </div>
+      <div class="idea-card">
+        <div class="idea-icon" id="idea-icon">◯</div>
+        <div class="idea-text" id="idea-text">Tap "another idea" to begin.</div>
+        <div class="idea-tag" id="idea-tag">READY</div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn" id="idea-new">Another idea</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ---------- ROUTER ---------- */
+const navItems = document.querySelectorAll('.nav-item');
+const panels = document.querySelectorAll('.panel');
+function go(name) {
+  navItems.forEach(n => n.classList.toggle('active', n.dataset.panel === name));
+  panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (name === 'garden') setTimeout(sizeGarden, 50);
+  if (name === 'doodle') setTimeout(sizeDoodle, 50);
+}
+navItems.forEach(n => n.addEventListener('click', () => go(n.dataset.panel)));
+document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => go(t.dataset.go)));
+
+/* ---------- GENERIC CANVAS DRAW (click-to-toggle, no holding) ---------- */
+function makeDrawable(canvas, opts) {
+  const ctx = canvas.getContext('2d');
+  let drawing = false, last = null;
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    return { x: (t.clientX - r.left) * (canvas.width / r.width),
+             y: (t.clientY - r.top) * (canvas.height / r.height) };
+  }
+  function stroke(p) {
+    ctx.strokeStyle = opts.color();
+    ctx.lineWidth = opts.size();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    last = p;
+  }
+  function setDrawing(on, p) {
+    drawing = on;
+    last = on ? p : null;
+    canvas.style.cursor = on ? 'none' : 'crosshair';
+    if (opts.onToggle) opts.onToggle(on);
+  }
+  // CLICK toggles drawing on/off — no need to hold
+  canvas.addEventListener('click', e => {
+    setDrawing(!drawing, pos(e));
+    e.preventDefault();
+  });
+  // Movement draws while toggled on
+  canvas.addEventListener('mousemove', e => {
+    if (!drawing) return;
+    stroke(pos(e));
+  });
+  // Leaving the canvas pauses, returning resumes seamlessly
+  canvas.addEventListener('mouseleave', () => { last = null; });
+  canvas.addEventListener('mouseenter', e => { if (drawing) last = pos(e); });
+  // Escape always stops
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && drawing) setDrawing(false); });
+
+  // Touch: tap toggles, drag draws (works either way)
+  canvas.addEventListener('touchstart', e => {
+    setDrawing(!drawing, pos(e));
+    e.preventDefault();
+  }, {passive:false});
+  canvas.addEventListener('touchmove', e => {
+    if (!drawing) return;
+    stroke(pos(e));
+    e.preventDefault();
+  }, {passive:false});
+
+  // Expose stop so external buttons (clear) can reset state
+  canvas._stopDrawing = () => setDrawing(false);
+}
+
+/* ---------- GARDEN ---------- */
+const garden = document.getElementById('garden');
+const gardenWrap = document.getElementById('garden-wrap');
+let gardenSize = 6;
+document.getElementById('garden-size').addEventListener('input', e => gardenSize = +e.target.value);
+
+function sizeGarden() {
+  const w = gardenWrap.clientWidth;
+  const h = 360;
+  garden.width = w * 2;
+  garden.height = h * 2;
+  garden.style.height = h + 'px';
+  drawGardenBase();
+}
+function drawGardenBase() {
+  const ctx = garden.getContext('2d');
+  ctx.fillStyle = '#EFEADC';
+  ctx.fillRect(0, 0, garden.width, garden.height);
+  // gentle existing ripples
+  ctx.strokeStyle = 'rgba(168,154,128,0.35)';
+  ctx.lineWidth = 1.2;
+  for (let y = 30; y < garden.height; y += 28) {
+    ctx.beginPath();
+    for (let x = 0; x <= garden.width; x += 10) {
+      const yy = y + Math.sin(x * 0.01) * 4;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  // stones
+  const stones = [
+    {x: garden.width*0.22, y: garden.height*0.55, r: 38, c: '#766B57'},
+    {x: garden.width*0.68, y: garden.height*0.35, r: 28, c: '#8A7E68'},
+    {x: garden.width*0.78, y: garden.height*0.72, r: 18, c: '#6A604F'},
+  ];
+  stones.forEach(s => {
+    ctx.fillStyle = s.c;
+    ctx.beginPath();
+    ctx.ellipse(s.x, s.y, s.r, s.r*0.78, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.beginPath();
+    ctx.ellipse(s.x - s.r*0.3, s.y - s.r*0.3, s.r*0.45, s.r*0.25, -0.5, 0, Math.PI*2);
+    ctx.fill();
+  });
+}
+makeDrawable(garden, {
+  color: () => 'rgba(168,154,128,0.85)',
+  size: () => gardenSize * 2,
+  onToggle: on => {
+    const s = document.getElementById('garden-status');
+    s.classList.toggle('on', on);
+    s.textContent = on ? '✦ raking · tap canvas or press esc to stop' : 'tap canvas to rake · tap again to stop';
+  }
+});
+document.getElementById('garden-clear').addEventListener('click', e => {
+  e.stopPropagation();
+  garden._stopDrawing && garden._stopDrawing();
+  drawGardenBase();
+});
+
+/* ---------- DOODLE ---------- */
+const doodle = document.getElementById('doodle');
+const doodleWrap = document.getElementById('doodle-wrap');
+let doodleColor = '#1F1F1D', doodleSize = 3;
+const inks = ['#1F1F1D', '#8A6E4A', '#A33C2B', '#3B5A40', '#3D5A80', '#7A6FBE'];
+const swatchEl = document.getElementById('swatches');
+inks.forEach((c, i) => {
+  const s = document.createElement('div');
+  s.className = 'swatch' + (i === 0 ? ' sel' : '');
+  s.style.background = c;
+  s.addEventListener('click', () => {
+    doodleColor = c;
+    swatchEl.querySelectorAll('.swatch').forEach(x => x.classList.remove('sel'));
+    s.classList.add('sel');
+  });
+  swatchEl.appendChild(s);
+});
+document.getElementById('doodle-size').addEventListener('input', e => doodleSize = +e.target.value);
+let doodleInitialized = false;
+function sizeDoodle(opts) {
+  const w = doodleWrap.clientWidth;
+  const h = 360;
+  doodle.width = w * 2;
+  doodle.height = h * 2;
+  doodle.style.height = h + 'px';
+  const ctx = doodle.getContext('2d');
+  ctx.fillStyle = '#FBF8F0';
+  ctx.fillRect(0, 0, doodle.width, doodle.height);
+  // First-time paint: try to restore the user's last drawing
+  if (!doodleInitialized && !(opts && opts.skipRestore)) {
+    doodleInitialized = true;
+    restoreDoodle();
+  }
+}
+// Auto-save throttling so we don't hammer localStorage
+let doodleSaveTimer = null;
+function persistDoodle() {
+  clearTimeout(doodleSaveTimer);
+  doodleSaveTimer = setTimeout(() => {
+    try { localStorage.setItem('stillness-doodle', doodle.toDataURL('image/png')); }
+    catch (e) { /* quota or private mode — ignore */ }
+  }, 600);
+}
+function restoreDoodle() {
+  const saved = (() => { try { return localStorage.getItem('stillness-doodle'); } catch (e) { return null; } })();
+  if (!saved) return false;
+  const img = new Image();
+  img.onload = () => {
+    const ctx = doodle.getContext('2d');
+    ctx.drawImage(img, 0, 0, doodle.width, doodle.height);
+    flashStatus('doodle-status', '✦ restored from last visit', 1800);
+  };
+  img.src = saved;
+  return true;
+}
+function flashStatus(id, msg, ms) {
+  const s = document.getElementById(id);
+  const prev = s.textContent;
+  const wasOn = s.classList.contains('on');
+  s.textContent = msg;
+  s.classList.add('on');
+  setTimeout(() => {
+    s.textContent = prev;
+    s.classList.toggle('on', wasOn);
+  }, ms);
+}
+
+makeDrawable(doodle, {
+  color: () => doodleColor,
+  size: () => doodleSize * 2,
+  onToggle: on => {
+    const s = document.getElementById('doodle-status');
+    s.classList.toggle('on', on);
+    s.textContent = on ? '✦ drawing · tap canvas or press esc to stop' : 'tap canvas to draw · tap again to stop';
+    if (!on) persistDoodle(); // save when user pauses
+  }
+});
+// also save passively while drawing (throttled)
+doodle.addEventListener('mousemove', () => { if (doodle.style.cursor === 'none') persistDoodle(); });
+doodle.addEventListener('touchmove', () => persistDoodle(), {passive:true});
+
+document.getElementById('doodle-clear').addEventListener('click', e => {
+  e.stopPropagation();
+  doodle._stopDrawing && doodle._stopDrawing();
+  sizeDoodle();
+  try { localStorage.removeItem('stillness-doodle'); } catch (e) {}
+});
+
+// Download as PNG (white background baked in)
+document.getElementById('doodle-save').addEventListener('click', e => {
+  e.stopPropagation();
+  doodle._stopDrawing && doodle._stopDrawing();
+  const stamp = new Date().toISOString().slice(0,10);
+  const a = document.createElement('a');
+  a.href = doodle.toDataURL('image/png');
+  a.download = `stillness-doodle-${stamp}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  flashStatus('doodle-status', '✦ saved to your downloads', 1800);
+});
+
+/* ---------- JOURNAL + AFFIRMATIONS ---------- */
+const journalText = document.getElementById('journal-text');
+const journalStatus = document.getElementById('journal-status');
+journalText.addEventListener('input', () => {
+  const n = journalText.value.trim().split(/\s+/).filter(Boolean).length;
+  journalStatus.textContent = n === 0 ? '— blank page —' : `— ${n} word${n===1?'':'s'} —`;
+});
+const affirmations = [
+  "You are exactly where you need to be.",
+  "Slow is also a pace.",
+  "Today, doing less is enough.",
+  "Your breath is always with you.",
+  "Quiet is a kind of progress.",
+  "Be soft with yourself, like rain.",
+  "Even the mountain rests in fog.",
+  "Nothing needs to be solved this minute.",
+  "You are allowed to begin again.",
+  "Small things count. They always have.",
+  "Rest is not a reward — it is a right.",
+  "Let it be simple today.",
+  "There is room in the day for stillness.",
+  "Your worth is not measured in output.",
+  "The sky has been here longer than the worry."
+];
+let lastAffirm = -1;
+function newAffirm() {
+  let i;
+  do { i = Math.floor(Math.random() * affirmations.length); } while (i === lastAffirm);
+  lastAffirm = i;
+  const q = document.getElementById('affirm-quote');
+  q.style.opacity = 0;
+  setTimeout(() => { q.textContent = affirmations[i]; q.style.transition = 'opacity 0.5s'; q.style.opacity = 1; }, 200);
+}
+document.getElementById('affirm-new').addEventListener('click', newAffirm);
+
+/* ---------- GAMES ---------- */
+const gamesTabs = document.querySelectorAll('.games-tab');
+const games = { bubble: document.getElementById('game-bubble'),
+                match: document.getElementById('game-match'),
+                breath: document.getElementById('game-breath') };
+gamesTabs.forEach(t => t.addEventListener('click', () => {
+  gamesTabs.forEach(x => x.classList.toggle('sel', x === t));
+  Object.entries(games).forEach(([k, el]) => el.classList.toggle('sel', k === t.dataset.game));
+  if (t.dataset.game === 'breath') startBreath(); else stopBreath();
+}));
+
+/* Bubble pop */
+const bubbleArena = document.getElementById('bubble-arena');
+let bubbleScore = 0, bubbleTimer = null;
+function spawnBubble() {
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  const sz = 30 + Math.random() * 60;
+  b.style.width = b.style.height = sz + 'px';
+  const rect = bubbleArena.getBoundingClientRect();
+  b.style.left = (Math.random() * (rect.width - sz)) + 'px';
+  b.style.top = (rect.height) + 'px';
+  bubbleArena.appendChild(b);
+  const dur = 6000 + Math.random() * 4000;
+  b.animate(
+    [{ transform: 'translateY(0)' }, { transform: `translateY(-${rect.height + sz + 20}px)` }],
+    { duration: dur, easing: 'linear' }
+  ).onfinish = () => b.remove();
+  b.addEventListener('click', () => {
+    if (b.classList.contains('pop')) return;
+    b.classList.add('pop');
+    bubbleScore++;
+    document.getElementById('bubble-score').textContent = bubbleScore;
+    setTimeout(() => b.remove(), 320);
+  });
+}
+function startBubbles() {
+  if (bubbleTimer) clearInterval(bubbleTimer);
+  bubbleTimer = setInterval(spawnBubble, 900);
+}
+document.getElementById('bubble-reset').addEventListener('click', () => {
+  bubbleScore = 0;
+  document.getElementById('bubble-score').textContent = 0;
+  bubbleArena.querySelectorAll('.bubble').forEach(b => b.remove());
+});
+startBubbles();
+
+/* Color match */
+const matchGrid = document.getElementById('match-grid');
+let matchScore = 0;
+function hexShift(hex, d) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) + d, g = ((n >> 8) & 255) + d, b = (n & 255) + d;
+  r = Math.max(0, Math.min(255, r));
+  g = Math.max(0, Math.min(255, g));
+  b = Math.max(0, Math.min(255, b));
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+const palettes = ['#C9B79C', '#B89968', '#A8B0A0', '#9BAFC2', '#C2A5A5', '#A8A294', '#D4C7B0'];
+function newMatch() {
+  const cols = 6, rows = 4;
+  matchGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  matchGrid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+  matchGrid.innerHTML = '';
+  const base = palettes[Math.floor(Math.random() * palettes.length)];
+  const odd = Math.floor(Math.random() * cols * rows);
+  const diff = 10 + Math.floor(Math.random() * 14);
+  for (let i = 0; i < cols * rows; i++) {
+    const c = document.createElement('div');
+    c.className = 'swatch-cell';
+    c.style.background = i === odd ? hexShift(base, -diff) : base;
+    c.addEventListener('click', () => {
+      if (i === odd) {
+        matchScore++;
+        document.getElementById('match-score').textContent = matchScore;
+        newMatch();
+      } else {
+        c.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}], {duration: 200});
+      }
+    });
+    matchGrid.appendChild(c);
+  }
+}
+document.getElementById('match-skip').addEventListener('click', newMatch);
+newMatch();
+
+/* Breathing */
+const breathCircle = document.getElementById('breath-circle');
+const breathLabel = document.getElementById('breath-label');
+const breathToggleBtn = document.getElementById('breath-toggle');
+let breathRunning = false, breathInterval = null, breathPhase = 0;
+const phases = [
+  { label: 'breathe in', scale: 2.4, dur: 4000 },
+  { label: 'hold',       scale: 2.4, dur: 2000 },
+  { label: 'breathe out',scale: 1.0, dur: 4000 },
+  { label: 'hold',       scale: 1.0, dur: 2000 }
+];
+function stepBreath() {
+  const p = phases[breathPhase];
+  breathLabel.textContent = p.label;
+  breathCircle.style.transitionDuration = (p.dur/1000) + 's';
+  breathCircle.style.transform = `translate(-50%, -50%) scale(${p.scale})`;
+  breathPhase = (breathPhase + 1) % phases.length;
+  breathInterval = setTimeout(stepBreath, p.dur);
+}
+function startBreath() {
+  if (breathRunning) return;
+  breathRunning = true;
+  breathToggleBtn.textContent = 'Pause';
+  stepBreath();
+}
+function stopBreath() {
+  breathRunning = false;
+  clearTimeout(breathInterval);
+  breathToggleBtn.textContent = 'Begin';
+  breathLabel.textContent = 'breathe';
+  breathCircle.style.transitionDuration = '0.6s';
+  breathCircle.style.transform = 'translate(-50%, -50%) scale(1)';
+}
+breathToggleBtn.addEventListener('click', () => breathRunning ? stopBreath() : startBreath());
+
+/* ---------- BORED ---------- */
+const ideasHome = [
+  { i: '茶', t: "Make a slow cup of tea and just hold the warm mug for a minute." },
+  { i: '本', t: "Read one chapter of a book — any book — without your phone in the room." },
+  { i: '雲', t: "Lie on the floor and stare at the ceiling. That's it. Five minutes." },
+  { i: '聲', t: "Put on an album you haven't heard in years and listen to all of it." },
+  { i: '湯', t: "Run a hot bath or shower. Get clean for the sake of feeling clean." },
+  { i: '紙', t: "Write a real letter to someone, even if you never send it." },
+  { i: '台', t: "Cook something with three ingredients and pay attention to the smell." },
+  { i: '夢', t: "Take a nap with no alarm. Your brain will know when." },
+  { i: '光', t: "Light a candle and watch the flame for one full minute." },
+  { i: '伸', t: "Stretch your back, your hips, your neck. Slowly. No phone." },
+  { i: '畫', t: "Draw something on paper with the wrong hand. Don't judge it." },
+  { i: '記', t: "Write down five small things from today, no matter how tiny." },
+  { i: '聽', t: "Sit by a window for ten minutes and just listen to the sounds outside." },
+  { i: '理', t: "Tidy one small space — a single drawer, one shelf. Stop there." },
+  { i: '想', t: "Text someone you haven't spoken to in months. Just 'thinking of you.'" }
+];
+const ideasOut = [
+  { i: '步', t: "Walk somewhere new for twenty minutes. No destination." },
+  { i: '園', t: "Find the nearest park, sit on a bench, and watch people pass." },
+  { i: '館', t: "Visit a library — borrow one book that looks pretty." },
+  { i: '咖', t: "Sit in a café with a notebook. Order something warm." },
+  { i: '橋', t: "Walk to the nearest bridge or hill and look at the view." },
+  { i: '店', t: "Browse a bookstore without buying anything. Touch the covers." },
+  { i: '市', t: "Visit a farmer's market and buy one piece of fruit." },
+  { i: '水', t: "Find water — a fountain, river, lake, sea — and sit by it." },
+  { i: '寺', t: "Step inside a quiet building you've never entered. A church, a gallery." },
+  { i: '影', t: "Go to an early movie matinée by yourself. The empty theater is the point." },
+  { i: '路', t: "Take a bus to the end of its line and walk back partway." },
+  { i: '花', t: "Visit a flower shop just to smell things." },
+  { i: '陶', t: "Find a thrift shop and look at every shelf, slowly." },
+  { i: '夜', t: "Take an evening walk just to see your neighbourhood under the streetlights." },
+  { i: '空', t: "Lie on grass somewhere and watch clouds for ten minutes." }
+];
+let mood = 'home', lastIdea = -1;
+document.querySelectorAll('.toggle').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.toggle').forEach(x => x.classList.remove('sel'));
+  t.classList.add('sel');
+  mood = t.dataset.mood;
+}));
+function newIdea() {
+  const pool = mood === 'home' ? ideasHome : mood === 'out' ? ideasOut : ideasHome.concat(ideasOut);
+  let i;
+  do { i = Math.floor(Math.random() * pool.length); } while (i === lastIdea && pool.length > 1);
+  lastIdea = i;
+  const idea = pool[i];
+  const tx = document.getElementById('idea-text');
+  const ic = document.getElementById('idea-icon');
+  const tg = document.getElementById('idea-tag');
+  tx.style.opacity = 0; ic.style.opacity = 0;
+  setTimeout(() => {
+    tx.textContent = idea.t;
+    ic.textContent = idea.i;
+    tg.textContent = mood === 'home' ? 'AT HOME' : mood === 'out' ? 'OUTSIDE' : 'EITHER WAY';
+    tx.style.transition = ic.style.transition = 'opacity 0.5s';
+    tx.style.opacity = 1; ic.style.opacity = 1;
+  }, 200);
+}
+document.getElementById('idea-new').addEventListener('click', newIdea);
+
+/* ---------- INIT ---------- */
+window.addEventListener('load', () => {
+  sizeGarden();
+  sizeDoodle();
+  newAffirm();
+});
+window.addEventListener('resize', () => {
+  if (document.getElementById('panel-garden').classList.contains('active')) sizeGarden();
+  if (document.getElementById('panel-doodle').classList.contains('active')) sizeDoodle();
+});
+</script>
+</body>
+</html>
